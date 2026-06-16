@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>ErgoDesk AI</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f8fafc;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+      select,
+      input {
+        font-family: inherit;
+      }
+
+      /* layout */
+      #app {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* sidebar */
+      #sb {
+        width: 220px;
+        background: linear-gradient(180deg, #1d4ed8, #2563eb 50%, #7c3aed);
+        color: #fff;
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .s-logo {
+        margin-bottom: 28px;
+      }
+      .s-icon {
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .s-title {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .s-sub {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 2px;
+      }
+      .s-sub.prem {
+        color: #fde68a;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      nav {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .nb {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 13px;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.15s;
+      }
+      .nb:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .nb.on {
+        background: rgba(255, 255, 255, 0.22);
+        font-weight: 700;
+      }
+      .nlock {
+        margin-left: auto;
+        font-size: 11px;
+        color: #fbbf24;
+      }
+      .s-user {
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        padding-top: 12px;
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+      }
+      .s-av {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+      }
+      .s-uname {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .s-uplan {
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .s-uplan.prem {
+        color: #fde68a;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      /* main */
+      #main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      }
+      .page {
+        display: none;
+      }
+      .page.on {
+        display: block;
+      }
+
+      /* headings */
+      .ph {
+        margin-bottom: 20px;
+      }
+      .ph h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .ph p {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 4px;
+      }
+      .ph-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+      }
+
+      /* cards */
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        border: 0.5px solid #e2e8f0;
+        padding: 20px;
+      }
+      .sc {
+        background: #fff;
+        border-radius: 12px;
+        border: 0.5px solid #e2e8f0;
+        padding: 18px;
+        position: relative;
+        overflow: hidden;
+      }
+      .sc-lbl {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 4px;
+      }
+      .sc-val {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .sc-badge {
+        font-size: 11px;
+        font-weight: 600;
+        position: absolute;
+        top: 16px;
+        right: 16px;
+      }
+      .good {
+        color: #16a34a;
+      }
+      .poor {
+        color: #dc2626;
+      }
+      .active-c {
+        color: #2563eb;
+      }
+      .ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+
+      /* grids */
+      .g3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .g4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .g21 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .g11 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .g211 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      /* paywall overlay */
+      .pw {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        gap: 8px;
+        padding: 16px;
+        text-align: center;
+        z-index: 5;
+      }
+      .blur {
+        filter: blur(5px);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      /* buttons */
+      .btn-grad {
+        padding: 10px 18px;
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .btn-grad:hover {
+        opacity: 0.9;
+      }
+      .btn-ol {
+        padding: 9px 16px;
+        background: transparent;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+        cursor: pointer;
+      }
+      .btn-blue {
+        padding: 10px;
+        background: #2563eb;
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+      }
+      .btn-gray {
+        padding: 10px;
+        background: #f1f5f9;
+        color: #374151;
+        font-weight: 600;
+        font-size: 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        width: 100%;
+      }
+      .btn-amber {
+        padding: 7px 14px;
+        background: linear-gradient(90deg, #f59e0b, #f97316);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* switch */
+      .sw {
+        width: 40px;
+        height: 22px;
+        border-radius: 11px;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        flex-shrink: 0;
+        transition: background 0.2s;
+      }
+      .sw.on {
+        background: #2563eb;
+      }
+      .sw.off {
+        background: #cbd5e1;
+      }
+      .sw-dot {
+        width: 16px;
+        height: 16px;
+        background: #fff;
+        border-radius: 50%;
+        position: absolute;
+        top: 3px;
+        transition: left 0.15s;
+      }
+      .sw.on .sw-dot {
+        left: 21px;
+      }
+      .sw.off .sw-dot {
+        left: 3px;
+      }
+
+      /* form */
+      .fl {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 4px;
+        display: block;
+      }
+      .fsel {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #374151;
+        background: #fff;
+        outline: none;
+      }
+
+      /* progress */
+      .pbar {
+        height: 8px;
+        background: #f1f5f9;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .pfill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.5s;
+      }
+
+      /* bar chart */
+      .bchart {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 130px;
+        border-bottom: 1px solid #e2e8f0;
+        border-left: 1px solid #e2e8f0;
+        padding: 0 4px 4px;
+      }
+      .bar {
+        flex: 1;
+        border-radius: 4px 4px 0 0;
+      }
+      .blabs {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 9px;
+        color: #94a3b8;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      /* tip banner */
+      .tip {
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
+        border-radius: 12px;
+        padding: 18px 22px;
+        color: #fff;
+        margin-top: 16px;
+      }
+      .tip h3 {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .tip p {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.6;
+      }
+
+      /* insight dark card */
+      .ins {
+        background: linear-gradient(135deg, #1e293b, #1e3a5f);
+        border-radius: 12px;
+        padding: 20px;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .ins-lbl {
+        font-size: 9px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #fbbf24;
+        margin-bottom: 10px;
+      }
+      .ins h4 {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        line-height: 1.4;
+      }
+      .ins p {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.6;
+      }
+
+      /* monitor card */
+      .mc {
+        background: #fff;
+        border-radius: 12px;
+        border: 0.5px solid #e2e8f0;
+        overflow: hidden;
+      }
+      .mh {
+        padding: 14px 16px;
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .mh-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .mh-sub {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 2px;
+      }
+      .rec {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+      }
+      .recdot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+      .recdot.live {
+        background: #ef4444;
+        animation: pulse 1s infinite;
+      }
+
+      /* camera */
+      .camwrap {
+        position: relative;
+        background: #0f172a;
+        overflow: hidden;
+        min-height: 320px;
+      }
+      .camwrap video {
+        width: 100%;
+        display: block;
+        transform: scaleX(-1);
+      }
+      .camwrap canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: scaleX(-1);
+      }
+      .cam-ph {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #64748b;
+      }
+      .cam-ph .ph-icon {
+        font-size: 48px;
+      }
+      .cam-ph .ph-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+      .cam-ph .ph-sub {
+        font-size: 12px;
+        color: #64748b;
+      }
+      .cam-tl {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 10;
+      }
+      .cam-tr {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+      }
+      .cam-bot {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+      }
+      .post-badge {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .post-standby {
+        background: rgba(0, 0, 0, 0.65);
+        color: #94a3b8;
+      }
+      .post-good {
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+      }
+      .post-bad {
+        background: #ef4444;
+        color: #fff;
+      }
+      .post-calib {
+        background: rgba(234, 179, 8, 0.9);
+        color: #1e293b;
+      }
+      .conf-badge {
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 10px;
+      }
+      .cbtn {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        border: none;
+      }
+      .cbtn-start {
+        background: #16a34a;
+        color: #fff;
+      }
+      .cbtn-stop {
+        background: #ef4444;
+        color: #fff;
+      }
+      .cbtn-cal {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .fps-lbl {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* alarm card */
+      .alc {
+        background: #fff;
+        border-radius: 12px;
+        border: 0.5px solid #e2e8f0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .alh {
+        padding: 14px 16px;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        color: #fff;
+      }
+      .alh-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .alh-sub {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 2px;
+      }
+      .alb {
+        padding: 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .tr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .al-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .al-info-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e40af;
+        margin-bottom: 4px;
+      }
+      .al-stat {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+      .al-stat span:first-child {
+        color: #64748b;
+      }
+      .al-stat span:last-child {
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      /* paywall box */
+      .pw-box {
+        background: #fff;
+        border-radius: 18px;
+        padding: 28px 24px;
+        text-align: center;
+        max-width: 340px;
+        width: 100%;
+        border: 0.5px solid #e2e8f0;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+      }
+
+      /* premium stretch btn */
+      .str-btn {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      /* alert log items */
+      .log-item {
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        gap: 8px;
+      }
+      .log-bad {
+        background: #fef2f2;
+        border: 0.5px solid #fecaca;
+      }
+      .log-good {
+        background: #f8fafc;
+        border: 0.5px solid #e2e8f0;
+      }
+
+      /* video card */
+      .vc {
+        background: #fff;
+        border-radius: 12px;
+        border: 0.5px solid #e2e8f0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .vh {
+        background: #f8fafc;
+        border-bottom: 0.5px solid #e2e8f0;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .vthumb {
+        aspect-ratio: 16/9;
+        background: linear-gradient(135deg, #0f172a, #1e3a5f, #312e81);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .play-c {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #fff;
+        z-index: 1;
+        transition: transform 0.15s;
+      }
+      .vthumb:hover .play-c {
+        transform: scale(1.1);
+      }
+      .vinfo {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        color: #fff;
+        z-index: 1;
+      }
+      .vinfo .vdur {
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .vinfo .vtitle {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .vpl {
+        padding: 16px;
+        flex: 1;
+      }
+      .vpl-title {
+        font-size: 10px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+      }
+      .vpl-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-bottom: 4px;
+        transition: background 0.15s;
+      }
+      .vpl-item:hover {
+        background: #f8fafc;
+      }
+      .vpl-thumb {
+        width: 52px;
+        height: 38px;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+
+      /* settings */
+      .ss {
+        background: #fff;
+        border-radius: 12px;
+        border: 0.5px solid #e2e8f0;
+        padding: 20px;
+        margin-bottom: 14px;
+      }
+      .ss h3 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 16px;
+      }
+      .ss-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .ss-row label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #374151;
+      }
+      .ss-row .sub {
+        font-size: 10px;
+        color: #94a3b8;
+        margin-top: 2px;
+      }
+
+      /* FULLSCREEN OVERLAY ALERT */
+      #ovlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(185, 28, 28, 0.94);
+        z-index: 99999;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        text-align: center;
+        padding: 24px;
+      }
+      #ovlay.show {
+        display: flex;
+      }
+      #ovlay .ov-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+      }
+      #ovlay .ov-title {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 12px;
+      }
+      #ovlay .ov-msg {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 460px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      #ovlay .ov-btn {
+        padding: 14px 36px;
+        background: #fff;
+        color: #b91c1c;
+        font-size: 15px;
+        font-weight: 800;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      #ovlay .ov-timer {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 10px;
+      }
+
+      /* TOAST */
+      #toasts {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9998;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        pointer-events: none;
+      }
+      .toast {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px 18px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        border-left: 4px solid #ef4444;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 280px;
+        max-width: 340px;
+        pointer-events: all;
+      }
+      .toast.info {
+        border-left-color: #2563eb;
+      }
+      .t-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .t-body h4 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 3px;
+      }
+      .t-body p {
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.5;
+      }
+      .t-close {
+        background: none;
+        border: none;
+        font-size: 16px;
+        color: #94a3b8;
+        cursor: pointer;
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 0;
+        line-height: 1;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      @keyframes tIn {
+        from {
+          transform: translateX(120%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      @keyframes tOut {
+        from {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateX(120%);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- FULLSCREEN ALERT OVERLAY -->
+    <div id="ovlay">
+      <div class="ov-icon">&#9888;</div>
+      <div class="ov-title">Perbaiki Posturmu!</div>
+      <div class="ov-msg" id="ov-msg">Postur buruk terdeteksi.</div>
+      <button class="ov-btn" onclick="dismissOv()">Sudah Diperbaiki</button>
+      <div class="ov-timer" id="ov-timer">Auto-dismiss dalam 10 detik</div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toasts"></div>
+
+    <div id="app">
+      <!-- SIDEBAR -->
+      <div id="sb">
+        <div class="s-logo">
+          <div class="s-icon">&#128170;</div>
+          <div class="s-title">ErgoDesk AI</div>
+          <div class="s-sub" id="plan-lbl">Posture Monitor</div>
+        </div>
+        <nav>
+          <button
+            class="nb on"
+            id="nav-dashboard"
+            onclick="goPage('dashboard')"
+          >
+            &#128202; Dashboard
+          </button>
+          <button class="nb" id="nav-analytics" onclick="goPage('analytics')">
+            &#128200; Analytics <span class="nlock" id="lk-an">&#128274;</span>
+          </button>
+          <button class="nb" id="nav-alerts" onclick="goPage('alerts')">
+            &#128276; Alerts <span class="nlock" id="lk-al">&#128274;</span>
+          </button>
+          <button class="nb" id="nav-settings" onclick="goPage('settings')">
+            &#9881; Settings
+          </button>
+        </nav>
+        <div class="s-user">
+          <div
+            class="s-av"
+            id="s-av"
+            style="background: linear-gradient(135deg, #a78bfa, #60a5fa)"
+          >
+            SU
+          </div>
+          <div>
+            <div class="s-uname" id="s-uname">Student User</div>
+            <div class="s-uplan" id="s-uplan">Free Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div id="main">
+        <!-- ===== DASHBOARD ===== -->
+        <div class="page on" id="page-dashboard">
+          <div class="ph">
+            <h2>Welcome back, Student!</h2>
+            <p>Monitor your posture and stay healthy during study sessions</p>
+          </div>
+
+          <div class="g3">
+            <!-- Posture Score -->
+            <div class="sc">
+              <div class="ic" style="background: #eff6ff; color: #2563eb">
+                &#128202;
+              </div>
+              <span class="sc-badge" id="score-badge">&mdash;</span>
+              <div class="sc-lbl">Posture Score</div>
+              <div class="sc-val" id="score-val">&mdash;</div>
+            </div>
+            <!-- Session Time -->
+            <div class="sc">
+              <div class="ic" style="background: #f5f3ff; color: #7c3aed">
+                &#9201;
+              </div>
+              <span class="sc-badge active-c">Active</span>
+              <div class="sc-lbl">Session Time</div>
+              <div class="sc-val" id="sess-time">00:00:00</div>
+            </div>
+            <!-- Weekly Avg -->
+            <div class="sc">
+              <div class="ic" style="background: #f0fdf4; color: #16a34a">
+                &#9989;
+              </div>
+              <span class="sc-badge good">+12%</span>
+              <div class="sc-lbl">Weekly Average</div>
+              <div class="sc-val" id="wk-val" style="filter: blur(5px)">
+                78%
+              </div>
+              <div class="pw" id="wk-pw">
+                <div style="font-size: 22px">&#128274;</div>
+                <button class="btn-amber" onclick="askUpgrade()">
+                  Upgrade to Premium
+                </button>
+                <div style="font-size: 10px; color: #64748b; margin-top: 4px">
+                  Rp50.000/semester
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="g21">
+            <!-- LIVE MONITOR -->
+            <div class="mc">
+              <div class="mh">
+                <div>
+                  <div class="mh-title">&#128247; Live Posture Monitor</div>
+                  <div class="mh-sub">
+                    AI-powered pose estimation &bull; MediaPipe
+                  </div>
+                </div>
+                <div class="rec">
+                  <div class="recdot" id="recdot"></div>
+                  <span id="rec-lbl">Standby</span>
+                </div>
+              </div>
+              <div class="camwrap" id="camwrap">
+                <video
+                  id="vid"
+                  autoplay
+                  playsinline
+                  muted
+                  style="display: none"
+                ></video>
+                <canvas id="cvs"></canvas>
+                <div class="cam-ph" id="cam-ph">
+                  <div class="ph-icon">&#128247;</div>
+                  <div class="ph-text">
+                    Klik Start Monitor untuk mengaktifkan kamera
+                  </div>
+                  <div class="ph-sub">
+                    Browser akan meminta izin akses kamera
+                  </div>
+                </div>
+                <div class="cam-tl">
+                  <div class="post-badge post-standby" id="post-badge">
+                    Kamera belum aktif
+                  </div>
+                </div>
+                <div class="cam-tr">
+                  <div class="conf-badge" id="conf-badge">
+                    Confidence: &mdash;
+                  </div>
+                </div>
+                <div class="cam-bot">
+                  <div style="display: flex; gap: 8px">
+                    <button
+                      class="cbtn cbtn-start"
+                      id="btn-mon"
+                      onclick="toggleMon()"
+                    >
+                      &#9654; Start Monitor
+                    </button>
+                    <button class="cbtn cbtn-cal" onclick="doCalib()">
+                      &#9711; Calibrate
+                    </button>
+                  </div>
+                  <div class="fps-lbl" id="fps-lbl">&mdash;</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SMART ALARM -->
+            <div class="alc">
+              <div class="alh">
+                <div class="alh-title">&#128276; Smart Alarm</div>
+                <div class="alh-sub">Intelligent posture alerts</div>
+              </div>
+              <div class="alb">
+                <div class="tr">
+                  <label
+                    style="font-size: 13px; font-weight: 500; color: #374151"
+                    >Enable Alerts</label
+                  >
+                  <button class="sw on" id="sw-alerts" onclick="toggleAlerts()">
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div>
+                  <span class="fl">Alert Sensitivity</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="70"
+                    id="sens-range"
+                    style="width: 100%; accent-color: #7c3aed"
+                    oninput="updateSens(this.value)"
+                  />
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      font-size: 9px;
+                      color: #94a3b8;
+                      margin-top: 2px;
+                    "
+                  >
+                    <span>Low (30&deg;)</span><span>Med (20&deg;)</span
+                    ><span>Strict (10&deg;)</span>
+                  </div>
+                </div>
+                <div>
+                  <span class="fl">Check Interval</span>
+                  <select
+                    class="fsel"
+                    id="interval-sel"
+                    onchange="updateInterval(this.value)"
+                  >
+                    <option value="5">Every 5 minutes</option>
+                    <option value="10">Every 10 minutes</option>
+                    <option value="15">Every 15 minutes</option>
+                    <option value="30">Every 30 minutes</option>
+                  </select>
+                </div>
+                <div id="stretch-wrap">
+                  <div style="position: relative">
+                    <button
+                      style="
+                        width: 100%;
+                        padding: 11px;
+                        background: linear-gradient(90deg, #2563eb, #7c3aed);
+                        color: #fff;
+                        border: none;
+                        border-radius: 8px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        filter: blur(3px);
+                      "
+                    >
+                      View Stretch Tutorial
+                    </button>
+                    <div
+                      style="
+                        position: absolute;
+                        inset: 0;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <span
+                        style="
+                          background: linear-gradient(90deg, #f59e0b, #f97316);
+                          color: #fff;
+                          padding: 3px 12px;
+                          border-radius: 12px;
+                          font-size: 10px;
+                          font-weight: 800;
+                        "
+                        >Premium</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="al-info">
+                  <div class="al-info-title">Recent Alert</div>
+                  <div id="al-last-txt" style="font-size: 12px; color: #374151">
+                    Belum ada alert.
+                  </div>
+                  <div
+                    id="al-last-time"
+                    style="font-size: 10px; color: #94a3b8; margin-top: 2px"
+                  ></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div class="al-stat">
+                    <span>Alerts Today</span><span id="al-count">0</span>
+                  </div>
+                  <div class="al-stat">
+                    <span>Posture Status</span
+                    ><span id="post-status">&mdash;</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tip">
+            <h3>&#128161; Posture Tip of the Day</h3>
+            <p>
+              Keep your screen at eye level and your back straight. Remember the
+              20-20-20 rule: every 20 minutes, look at something 20 feet away
+              for 20 seconds to reduce eye strain and improve focus!
+            </p>
+          </div>
+        </div>
+
+        <!-- ===== ANALYTICS FREE ===== -->
+        <div class="page" id="page-analytics">
+          <div class="ph">
+            <h2>Posture Analytics</h2>
+            <p>
+              Track your ergonomic progress and historical posture health
+              metrics
+            </p>
+          </div>
+          <div style="position: relative">
+            <div class="blur">
+              <div class="g3" style="margin-bottom: 14px">
+                <div class="sc">
+                  <div class="sc-lbl">Monthly Assessment</div>
+                  <div class="sc-val">Grade B-</div>
+                </div>
+                <div class="sc">
+                  <div class="sc-lbl">Primary Fatigue Zone</div>
+                  <div class="sc-val">Lower Back</div>
+                </div>
+                <div class="sc">
+                  <div class="sc-lbl">Ergo-Score Level</div>
+                  <div class="sc-val">72 / 100</div>
+                </div>
+              </div>
+              <div class="card">
+                <div
+                  style="
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: #1e293b;
+                    margin-bottom: 14px;
+                  "
+                >
+                  Weekly Historical Progress
+                </div>
+                <div class="bchart">
+                  <div
+                    class="bar"
+                    style="height: 50%; background: #e2e8f0"
+                  ></div>
+                  <div
+                    class="bar"
+                    style="height: 65%; background: #e2e8f0"
+                  ></div>
+                  <div
+                    class="bar"
+                    style="height: 75%; background: #cbd5e1"
+                  ></div>
+                  <div
+                    class="bar"
+                    style="height: 50%; background: #e2e8f0"
+                  ></div>
+                  <div
+                    class="bar"
+                    style="height: 85%; background: #cbd5e1"
+                  ></div>
+                  <div
+                    class="bar"
+                    style="height: 65%; background: #e2e8f0"
+                  ></div>
+                  <div
+                    class="bar"
+                    style="height: 80%; background: #cbd5e1"
+                  ></div>
+                </div>
+                <div class="blabs">
+                  <span>W1</span><span>W2</span><span>W3</span><span>W4</span
+                  ><span>W5</span><span>W6</span><span>W7</span>
+                </div>
+              </div>
+            </div>
+            <div
+              style="
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding-top: 30px;
+              "
+            >
+              <div class="pw-box">
+                <div
+                  style="
+                    width: 56px;
+                    height: 56px;
+                    background: linear-gradient(135deg, #f59e0b, #f97316);
+                    border-radius: 14px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 24px;
+                    margin: 0 auto 14px;
+                  "
+                >
+                  &#128274;
+                </div>
+                <div
+                  style="
+                    font-size: 17px;
+                    font-weight: 700;
+                    color: #1e293b;
+                    margin-bottom: 8px;
+                  "
+                >
+                  Unlock Premium Analytics
+                </div>
+                <div
+                  style="
+                    font-size: 12px;
+                    color: #64748b;
+                    line-height: 1.6;
+                    margin-bottom: 18px;
+                  "
+                >
+                  Dapatkan analisis biomekanika leher dan punggung untuk
+                  memantau efektivitas peregangan preventif kamu secara
+                  objektif.
+                </div>
+                <div
+                  style="
+                    background: #f8fafc;
+                    border-radius: 10px;
+                    padding: 12px;
+                    margin-bottom: 16px;
+                    border: 0.5px solid #e2e8f0;
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 10px;
+                      font-weight: 800;
+                      color: #94a3b8;
+                      text-transform: uppercase;
+                      letter-spacing: 1px;
+                      margin-bottom: 4px;
+                    "
+                  >
+                    Premium Plan Pricing
+                  </div>
+                  <span
+                    style="font-size: 22px; font-weight: 800; color: #2563eb"
+                    >Rp50.000</span
+                  ><span style="font-size: 12px; color: #64748b">
+                    / semester</span
+                  >
+                </div>
+                <button
+                  class="btn-grad"
+                  style="width: 100%; padding: 12px; font-size: 14px"
+                  onclick="askUpgrade()"
+                >
+                  Upgrade to Premium
+                </button>
+                <div style="font-size: 10px; color: #94a3b8; margin-top: 10px">
+                  Batalkan kapan saja &bull; Aman via E-Wallet/Transfer
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ANALYTICS PREMIUM ===== -->
+        <div class="page" id="page-analytics-prem">
+          <div class="ph-row">
+            <div class="ph" style="margin: 0">
+              <h2>Posture Health Analytics</h2>
+              <p>
+                Laporan biomekanika komprehensif untuk optimasi kesehatan
+                preventif Anda.
+              </p>
+            </div>
+            <button class="btn-ol">&#8659; Export PDF Report</button>
+          </div>
+          <div class="g4">
+            <div class="sc">
+              <div class="sc-lbl">Posture Grade</div>
+              <div
+                style="font-size: 20px; font-weight: 800; color: #1e293b"
+                id="p-grade"
+              >
+                Grade A
+              </div>
+              <div style="font-size: 10px; color: #94a3b8; margin-top: 4px">
+                Top 5% of Students
+              </div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">Avg. Cervical Angle</div>
+              <div
+                style="font-size: 20px; font-weight: 800; color: #1e293b"
+                id="p-angle"
+              >
+                &mdash;
+              </div>
+              <div style="font-size: 10px; color: #94a3b8; margin-top: 4px">
+                Optimal &lt; 15&deg;
+              </div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">Focus Endurance</div>
+              <div style="font-size: 20px; font-weight: 800; color: #1e293b">
+                4.2 Hrs
+              </div>
+              <div style="font-size: 10px; color: #94a3b8; margin-top: 4px">
+                +0.8h from last week
+              </div>
+            </div>
+            <div class="sc">
+              <div class="sc-lbl">Stretches Done</div>
+              <div style="font-size: 20px; font-weight: 800; color: #1e293b">
+                18/20
+              </div>
+              <div style="font-size: 10px; color: #94a3b8; margin-top: 4px">
+                Goal nearly met
+              </div>
+            </div>
+          </div>
+          <div class="g211">
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 18px;
+                "
+              >
+                <div style="font-size: 14px; font-weight: 700; color: #1e293b">
+                  Weekly Ergo-Score Progress
+                </div>
+                <span
+                  style="
+                    font-size: 10px;
+                    font-weight: 700;
+                    color: #94a3b8;
+                    background: #f1f5f9;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                  "
+                  >Last 7 Days</span
+                >
+              </div>
+              <div class="bchart">
+                <div class="bar" style="height: 45%; background: #e2e8f0"></div>
+                <div class="bar" style="height: 60%; background: #e2e8f0"></div>
+                <div class="bar" style="height: 55%; background: #e2e8f0"></div>
+                <div
+                  class="bar"
+                  style="
+                    height: 85%;
+                    background: linear-gradient(180deg, #7c3aed, #2563eb);
+                  "
+                ></div>
+                <div class="bar" style="height: 70%; background: #e2e8f0"></div>
+                <div
+                  class="bar"
+                  style="
+                    height: 90%;
+                    background: linear-gradient(180deg, #7c3aed, #2563eb);
+                  "
+                ></div>
+                <div
+                  class="bar"
+                  style="
+                    height: 85%;
+                    background: linear-gradient(180deg, #7c3aed, #2563eb);
+                  "
+                ></div>
+              </div>
+              <div class="blabs">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+                ><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+            </div>
+            <div class="ins">
+              <div>
+                <div class="ins-lbl">AI Clinical Insight</div>
+                <h4>Analisis Tekanan Vertebra Cervicalis</h4>
+                <p>
+                  Sudut kemiringan leher rata-rata
+                  <strong style="color: #fff" id="p-angle2">&mdash;</strong>.
+                  Kondisi biomekanika:
+                  <strong style="color: #6ee7b7" id="p-status">baik</strong>.
+                </p>
+              </div>
+              <button
+                style="
+                  margin-top: 16px;
+                  padding: 9px;
+                  background: rgba(255, 255, 255, 0.1);
+                  color: #fff;
+                  border: 1px solid rgba(255, 255, 255, 0.2);
+                  border-radius: 8px;
+                  font-size: 11px;
+                  cursor: pointer;
+                  width: 100%;
+                "
+              >
+                Learn More about Biomechanics
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div
+              style="
+                font-size: 14px;
+                font-weight: 700;
+                color: #1e293b;
+                margin-bottom: 18px;
+              "
+            >
+              Alignment Trends by Body Region
+            </div>
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px"
+            >
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #374151;
+                    margin-bottom: 6px;
+                  "
+                >
+                  <span>Neck Alignment (Cervical)</span
+                  ><span style="color: #2563eb" id="neck-pct">92% Optimal</span>
+                </div>
+                <div class="pbar">
+                  <div
+                    class="pfill"
+                    id="neck-bar"
+                    style="width: 92%; background: #2563eb"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #374151;
+                    margin-bottom: 6px;
+                  "
+                >
+                  <span>Shoulder Leveling (Thoracic)</span
+                  ><span style="color: #7c3aed" id="sh-pct">85% Optimal</span>
+                </div>
+                <div class="pbar">
+                  <div
+                    class="pfill"
+                    id="sh-bar"
+                    style="width: 85%; background: #7c3aed"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ALERTS FREE ===== -->
+        <div class="page" id="page-alerts">
+          <div class="ph">
+            <h2>Alerts &amp; Notifications</h2>
+            <p>
+              Configure your real-time biofeedback and smart alarm preferences
+            </p>
+          </div>
+          <div class="g11">
+            <div class="card">
+              <div
+                style="
+                  padding: 14px 16px;
+                  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+                  border-radius: 10px;
+                  color: #fff;
+                  margin-bottom: 18px;
+                "
+              >
+                <div style="font-size: 14px; font-weight: 700">
+                  &#128276; Smart Alarm
+                </div>
+                <div
+                  style="
+                    font-size: 11px;
+                    color: rgba(255, 255, 255, 0.7);
+                    margin-top: 2px;
+                  "
+                >
+                  Intelligent posture alerts
+                </div>
+              </div>
+              <div class="tr" style="margin-bottom: 16px">
+                <label style="font-size: 13px; font-weight: 500; color: #374151"
+                  >Enable Real-Time Alerts</label
+                >
+                <button class="sw on" id="sw-alerts2" onclick="toggleAlerts()">
+                  <div class="sw-dot"></div>
+                </button>
+              </div>
+              <div style="margin-bottom: 14px">
+                <span class="fl">Alert Sensitivity</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="70"
+                  style="width: 100%; accent-color: #7c3aed"
+                  oninput="updateSens(this.value)"
+                />
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    font-size: 9px;
+                    color: #94a3b8;
+                    margin-top: 2px;
+                  "
+                >
+                  <span>Low</span><span>Medium</span><span>Strict</span>
+                </div>
+              </div>
+              <div>
+                <span class="fl">Check Interval</span>
+                <select class="fsel" onchange="updateInterval(this.value)">
+                  <option value="5">Every 5 minutes</option>
+                  <option value="10">Every 10 minutes</option>
+                </select>
+              </div>
+            </div>
+            <div class="card" style="position: relative; overflow: hidden">
+              <div class="blur">
+                <div
+                  style="
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: #1e293b;
+                    margin-bottom: 14px;
+                  "
+                >
+                  Advanced Historical Logs
+                </div>
+                <div
+                  style="
+                    background: #f8fafc;
+                    padding: 10px 12px;
+                    border-radius: 8px;
+                    border: 0.5px solid #e2e8f0;
+                    margin-bottom: 8px;
+                  "
+                >
+                  <div style="font-size: 12px; font-weight: 600">
+                    Slouching Detected &mdash; 2 mins ago
+                  </div>
+                  <div style="font-size: 10px; color: #94a3b8">
+                    Neck Angle: 28&deg; &bull; Duration: 45s
+                  </div>
+                </div>
+              </div>
+              <div class="pw">
+                <div style="font-size: 22px">&#128274;</div>
+                <div style="font-size: 12px; font-weight: 700; color: #1e293b">
+                  Unlock Alert History
+                </div>
+                <div
+                  style="
+                    font-size: 11px;
+                    color: #64748b;
+                    text-align: center;
+                    max-width: 200px;
+                    line-height: 1.5;
+                  "
+                >
+                  Pantau riwayat sudut vertebra cervicalis dan biomekanika bahu
+                  harianmu.
+                </div>
+                <button class="btn-amber" onclick="askUpgrade()">
+                  Upgrade &mdash; Rp50.000/sem
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ALERTS PREMIUM ===== -->
+        <div class="page" id="page-alerts-prem">
+          <div class="ph">
+            <h2>Smart Alerts &amp; Recovery</h2>
+            <p>
+              Biofeedback real-time dan panduan pemulihan fisik terintegrasi.
+            </p>
+          </div>
+          <div class="g11">
+            <div style="display: flex; flex-direction: column; gap: 14px">
+              <div class="card">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 18px;
+                  "
+                >
+                  <div
+                    style="
+                      width: 36px;
+                      height: 36px;
+                      background: #eff6ff;
+                      border-radius: 8px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 18px;
+                    "
+                  >
+                    &#128276;
+                  </div>
+                  <div
+                    style="font-size: 14px; font-weight: 700; color: #1e293b"
+                  >
+                    Alert Settings
+                  </div>
+                </div>
+                <div
+                  style="
+                    background: #f8fafc;
+                    padding: 12px 14px;
+                    border-radius: 10px;
+                    border: 0.5px solid #e2e8f0;
+                    margin-bottom: 10px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <div>
+                    <div
+                      style="font-size: 12px; font-weight: 700; color: #1e293b"
+                    >
+                      Posture Monitoring
+                    </div>
+                    <div style="font-size: 10px; color: #94a3b8">
+                      Peringatan suara saat membungkuk
+                    </div>
+                  </div>
+                  <button
+                    class="sw on"
+                    id="sw-alerts3"
+                    onclick="toggleAlerts()"
+                  >
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div
+                  style="
+                    background: #f5f3ff;
+                    padding: 12px 14px;
+                    border-radius: 10px;
+                    border: 0.5px solid #ede9fe;
+                    margin-bottom: 14px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <div>
+                    <div
+                      style="font-size: 12px; font-weight: 700; color: #5b21b6"
+                    >
+                      Smart Video Suggestion
+                    </div>
+                    <div style="font-size: 10px; color: #7c3aed">
+                      Video peregangan otomatis tiap 60 menit
+                    </div>
+                  </div>
+                  <button
+                    class="sw on"
+                    style="background: #7c3aed"
+                    onclick="toggleSw(this)"
+                  >
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div>
+                  <span
+                    style="
+                      font-size: 10px;
+                      font-weight: 800;
+                      text-transform: uppercase;
+                      letter-spacing: 1px;
+                      color: #94a3b8;
+                      display: block;
+                      margin-bottom: 6px;
+                    "
+                    >Sensitivity Precision</span
+                  >
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="80"
+                    style="width: 100%; accent-color: #2563eb"
+                    oninput="updateSens(this.value)"
+                  />
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      font-size: 9px;
+                      font-weight: 700;
+                      color: #94a3b8;
+                      margin-top: 2px;
+                    "
+                  >
+                    <span>RELAXED</span><span>STRICT</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div
+                  style="
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: #1e293b;
+                    margin-bottom: 12px;
+                  "
+                >
+                  Recent Alert Logs
+                </div>
+                <div id="log-list">
+                  <div
+                    class="log-item log-good"
+                    style="color: #64748b; font-style: italic"
+                  >
+                    Belum ada alert tercatat.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Video Card -->
+            <div class="vc">
+              <div class="vh">
+                <div
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 14px;
+                    color: #fff;
+                  "
+                >
+                  &#9654;
+                </div>
+                <div>
+                  <div
+                    style="
+                      font-size: 11px;
+                      font-weight: 800;
+                      color: #1e293b;
+                      text-transform: uppercase;
+                      letter-spacing: 1px;
+                    "
+                  >
+                    Active Recovery Guide
+                  </div>
+                  <div
+                    style="
+                      font-size: 9px;
+                      color: #94a3b8;
+                      font-weight: 700;
+                      text-transform: uppercase;
+                      margin-top: 1px;
+                    "
+                  >
+                    Now Playing: Neck &amp; Trapezius Relief
+                  </div>
+                </div>
+              </div>
+              <div class="vthumb">
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(
+                      135deg,
+                      #0f172a,
+                      #1e3a5f,
+                      #312e81
+                    );
+                  "
+                ></div>
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(
+                      to top,
+                      rgba(0, 0, 0, 0.7),
+                      transparent
+                    );
+                  "
+                ></div>
+                <div class="play-c">&#9654;</div>
+                <div class="vinfo">
+                  <div class="vdur">Duration: 02:45</div>
+                  <div class="vtitle">Cervical Spine<br />Decompression</div>
+                </div>
+              </div>
+              <div class="vpl">
+                <div class="vpl-title">Recommended for your posture:</div>
+                <div class="vpl-item">
+                  <div
+                    class="vpl-thumb"
+                    style="
+                      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+                    "
+                  ></div>
+                  <div>
+                    <div
+                      style="font-size: 12px; font-weight: 600; color: #1e293b"
+                    >
+                      Lower Back Release
+                    </div>
+                    <div
+                      style="font-size: 10px; color: #94a3b8; margin-top: 2px"
+                    >
+                      03:20 &bull;
+                      <span style="color: #2563eb; font-weight: 700"
+                        >Beginner</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="vpl-item">
+                  <div
+                    class="vpl-thumb"
+                    style="
+                      background: linear-gradient(135deg, #a78bfa, #f472b6);
+                    "
+                  ></div>
+                  <div>
+                    <div
+                      style="font-size: 12px; font-weight: 600; color: #1e293b"
+                    >
+                      Shoulder Realignment
+                    </div>
+                    <div
+                      style="font-size: 10px; color: #94a3b8; margin-top: 2px"
+                    >
+                      01:50 &bull;
+                      <span style="color: #7c3aed; font-weight: 700"
+                        >Expert</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div class="vpl-item">
+                  <div
+                    class="vpl-thumb"
+                    style="
+                      background: linear-gradient(135deg, #34d399, #60a5fa);
+                    "
+                  ></div>
+                  <div>
+                    <div
+                      style="font-size: 12px; font-weight: 600; color: #1e293b"
+                    >
+                      Wrist &amp; Forearm Stretch
+                    </div>
+                    <div
+                      style="font-size: 10px; color: #94a3b8; margin-top: 2px"
+                    >
+                      02:15 &bull;
+                      <span style="color: #16a34a; font-weight: 700"
+                        >Daily</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== SETTINGS ===== -->
+        <div class="page" id="page-settings">
+          <div class="ph">
+            <h2>Settings</h2>
+            <p>Customize your ErgoDesk AI experience</p>
+          </div>
+          <div class="g11">
+            <div>
+              <div class="ss">
+                <h3>&#128247; AI &amp; Camera Configuration</h3>
+                <div style="margin-bottom: 14px">
+                  <span class="fl">Select Camera Source</span
+                  ><select class="fsel">
+                    <option>Default Camera</option>
+                    <option>External Webcam</option>
+                  </select>
+                </div>
+                <div class="ss-row">
+                  <div>
+                    <label>Enable Pose Estimation Overlay</label>
+                    <div class="sub">Show real-time skeleton tracking</div>
+                  </div>
+                  <button class="sw on" onclick="toggleSw(this)">
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      margin-bottom: 4px;
+                    "
+                  >
+                    <span class="fl" style="margin: 0"
+                      >AI Detection Sensitivity</span
+                    ><span
+                      style="font-size: 12px; font-weight: 700; color: #2563eb"
+                      id="sens-disp"
+                      >70%</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="70"
+                    style="width: 100%; accent-color: #2563eb"
+                    oninput="document.getElementById('sens-disp').textContent=this.value+'%';updateSens(this.value)"
+                  />
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      font-size: 9px;
+                      color: #94a3b8;
+                      margin-top: 2px;
+                    "
+                  >
+                    <span>Low</span><span>Medium</span><span>High</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ss">
+                <h3>&#128276; Notification &amp; Sound</h3>
+                <div class="ss-row">
+                  <div>
+                    <label>Screen Pop-up Alerts</label>
+                    <div class="sub">Display on-screen notifications</div>
+                  </div>
+                  <button class="sw on" onclick="toggleSw(this)">
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div class="ss-row">
+                  <div>
+                    <label>Audio Warning Signal</label>
+                    <div class="sub">Play sound alerts</div>
+                  </div>
+                  <button class="sw off" onclick="toggleSw(this)">
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div style="margin-bottom: 14px">
+                  <span class="fl">Select Alert Sound</span
+                  ><select class="fsel">
+                    <option>Chime</option>
+                    <option>Bell</option>
+                    <option>Beep</option>
+                  </select>
+                </div>
+                <button
+                  class="btn-blue"
+                  onclick="showToast('Test Notifikasi','Cek postur kamu sekarang! Luruskan punggung.',false)"
+                >
+                  Test Notification
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="ss">
+                <h3>&#9881; App Preferences</h3>
+                <div class="ss-row">
+                  <div>
+                    <label>Launch on Startup</label>
+                    <div class="sub">Auto-start when system boots</div>
+                  </div>
+                  <button class="sw off" onclick="toggleSw(this)">
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div class="ss-row">
+                  <div>
+                    <label>Dark Mode</label>
+                    <div class="sub">Switch to dark theme</div>
+                  </div>
+                  <button class="sw off" onclick="toggleSw(this)">
+                    <div class="sw-dot"></div>
+                  </button>
+                </div>
+                <div
+                  style="
+                    border-top: 0.5px solid #e2e8f0;
+                    padding-top: 14px;
+                    margin-top: 4px;
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 12px;
+                      font-weight: 700;
+                      color: #1e293b;
+                      margin-bottom: 6px;
+                    "
+                  >
+                    Posture Calibration
+                  </div>
+                  <div
+                    style="font-size: 10px; color: #94a3b8; margin-bottom: 10px"
+                  >
+                    Reset and recalibrate your initial sitting posture
+                  </div>
+                  <button class="btn-gray" onclick="doCalib()">
+                    Calibration Reset
+                  </button>
+                </div>
+              </div>
+              <div class="ss">
+                <h3>&#128100; Account &amp; Subscription</h3>
+                <div
+                  style="
+                    background: #eff6ff;
+                    border: 0.5px solid #bfdbfe;
+                    border-radius: 10px;
+                    padding: 12px;
+                    display: flex;
+                    gap: 12px;
+                    margin-bottom: 14px;
+                  "
+                >
+                  <div
+                    id="set-av"
+                    style="
+                      width: 40px;
+                      height: 40px;
+                      border-radius: 50%;
+                      background: #2563eb;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      color: #fff;
+                      font-weight: 700;
+                      font-size: 13px;
+                      flex-shrink: 0;
+                    "
+                  >
+                    SU
+                  </div>
+                  <div>
+                    <div
+                      id="set-name"
+                      style="font-size: 13px; font-weight: 700; color: #1e293b"
+                    >
+                      Student User
+                    </div>
+                    <div
+                      style="font-size: 10px; color: #64748b; margin-top: 2px"
+                    >
+                      student@email.com
+                    </div>
+                    <div
+                      id="set-badge"
+                      style="
+                        display: inline-flex;
+                        margin-top: 6px;
+                        padding: 2px 8px;
+                        background: #fff;
+                        border: 1px solid #e2e8f0;
+                        border-radius: 20px;
+                        font-size: 9px;
+                        font-weight: 800;
+                        color: #1e293b;
+                      "
+                    >
+                      Free Plan
+                    </div>
+                  </div>
+                </div>
+                <div
+                  id="set-upbox"
+                  style="
+                    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+                    border-radius: 10px;
+                    padding: 16px;
+                    color: #fff;
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 13px;
+                      font-weight: 700;
+                      margin-bottom: 6px;
+                    "
+                  >
+                    Upgrade to Premium
+                  </div>
+                  <div
+                    style="
+                      font-size: 11px;
+                      color: rgba(255, 255, 255, 0.75);
+                      margin-bottom: 12px;
+                      line-height: 1.5;
+                    "
+                  >
+                    Analytics lengkap, laporan mingguan, dan video peregangan
+                    hanya Rp50.000/semester
+                  </div>
+                  <button
+                    style="
+                      width: 100%;
+                      padding: 10px;
+                      background: #fff;
+                      color: #2563eb;
+                      font-weight: 700;
+                      font-size: 12px;
+                      border: none;
+                      border-radius: 8px;
+                      cursor: pointer;
+                    "
+                    onclick="askUpgrade()"
+                  >
+                    Upgrade Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /main -->
+    </div>
+    <!-- /app -->
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      // -- STATE --
+      var isPrem = false;
+      var isMon = false;
+      var alertsOn = true;
+      var sessionSecs = 0;
+      var alertCount = 0;
+      var lastAlertTs = 0;
+      var cooldownMs = 8000;
+      var sensAngle = 20;
+      var cervBuf = [];
+      var shBuf = [];
+      var isCalib = false;
+      var calibCD = 0;
+      var calibTimer = null;
+      var stream = null;
+      var mpPose = null;
+      var mpCam = null;
+      var fpsCount = 0;
+      var fpsLast = Date.now();
+      var logItems = [];
+      var ovTimer = null;
+      var ovCD = 10;
+
+      // -- SESSION TIMER --
+      setInterval(function () {
+        sessionSecs++;
+        var h = Math.floor(sessionSecs / 3600);
+        var m = Math.floor((sessionSecs % 3600) / 60);
+        var s = sessionSecs % 60;
+        function p(n) {
+          return n < 10 ? "0" + n : "" + n;
+        }
+        document.getElementById("sess-time").textContent =
+          p(h) + ":" + p(m) + ":" + p(s);
+      }, 1000);
+
+      // -- NAVIGATION --
+      function goPage(key) {
+        var realKey = key;
+        if (isPrem && key === "analytics") {
+          realKey = "analytics-prem";
+        }
+        if (isPrem && key === "alerts") {
+          realKey = "alerts-prem";
+        }
+
+        var pages = document.querySelectorAll(".page");
+        for (var i = 0; i < pages.length; i++) {
+          pages[i].classList.remove("on");
+        }
+
+        var navBtns = document.querySelectorAll(".nb");
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].classList.remove("on");
+        }
+
+        var pg = document.getElementById("page-" + realKey);
+        if (pg) {
+          pg.classList.add("on");
+        }
+
+        var nb = document.getElementById("nav-" + key);
+        if (nb) {
+          nb.classList.add("on");
+        }
+
+        if (isPrem && key === "analytics") {
+          syncAnalytics();
+        }
+      }
+
+      // -- UPGRADE --
+      function askUpgrade() {
+        if (
+          confirm(
+            "Upgrade ke Premium seharga Rp50.000/semester?\n\nKlik OK untuk simulasi aktivasi Premium."
+          )
+        ) {
+          doPremium();
+        }
+      }
+
+      function doPremium() {
+        isPrem = true;
+
+        document.getElementById("plan-lbl").textContent = "Premium";
+        document.getElementById("plan-lbl").className = "s-sub prem";
+
+        var lkan = document.getElementById("lk-an");
+        var lkal = document.getElementById("lk-al");
+        if (lkan) {
+          lkan.style.display = "none";
+        }
+        if (lkal) {
+          lkal.style.display = "none";
+        }
+
+        document.getElementById("s-av").style.background =
+          "linear-gradient(135deg,#fbbf24,#f97316)";
+        document.getElementById("s-av").textContent = "AS";
+        document.getElementById("s-uname").textContent = "Aisyah Arsanty";
+        document.getElementById("s-uplan").textContent = "Premium Plan";
+        document.getElementById("s-uplan").className = "s-uplan prem";
+
+        var wkpw = document.getElementById("wk-pw");
+        if (wkpw) {
+          wkpw.style.display = "none";
+        }
+        var wkval = document.getElementById("wk-val");
+        if (wkval) {
+          wkval.style.filter = "none";
+        }
+
+        document.getElementById("stretch-wrap").innerHTML =
+          '<button class="str-btn" onclick="goPage(\'alerts\')">Start Stretch Tutorial</button>';
+
+        document.getElementById("set-av").textContent = "AS";
+        document.getElementById("set-av").style.background =
+          "linear-gradient(135deg,#2563eb,#7c3aed)";
+        document.getElementById("set-name").textContent =
+          "Aisyah Arsanty (Sasa)";
+        document.getElementById("set-badge").textContent = "Premium Member";
+        document.getElementById("set-badge").style.borderColor = "#fbbf24";
+        document.getElementById("set-upbox").innerHTML =
+          '<div style="font-size:13px;font-weight:700;margin-bottom:6px">Premium Access Active</div>' +
+          '<div style="font-size:11px;color:rgba(255,255,255,.75);margin-bottom:14px;line-height:1.5">Full access to advanced biomechanical analytics, video stretch tutorials, and high-precision detection.</div>' +
+          '<button style="width:100%;padding:10px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:12px;border:1px solid rgba(255,255,255,.25);border-radius:8px;cursor:pointer">Manage Billing</button>';
+        document.getElementById("set-upbox").style.background =
+          "linear-gradient(135deg,#1d4ed8,#7c3aed)";
+
+        goPage("analytics");
+      }
+
+      // -- CAMERA / MEDIAPIPE --
+      function toggleMon() {
+        if (!isMon) {
+          startMon();
+        } else {
+          stopMon();
+        }
+      }
+
+      function startMon() {
+        var vid = document.getElementById("vid");
+        var cvs = document.getElementById("cvs");
+        var wrap = document.getElementById("camwrap");
+
+        navigator.mediaDevices
+          .getUserMedia({
+            video: { width: 640, height: 480, facingMode: "user" },
+            audio: false,
+          })
+          .then(function (s) {
+            stream = s;
+            vid.srcObject = stream;
+            vid.style.display = "block";
+
+            var ph = document.getElementById("cam-ph");
+            if (ph) {
+              ph.style.display = "none";
+            }
+
+            vid.onloadedmetadata = function () {
+              cvs.width = vid.videoWidth;
+              cvs.height = vid.videoHeight;
+              wrap.style.aspectRatio = vid.videoWidth + "/" + vid.videoHeight;
+            };
+
+            mpPose = new Pose({
+              locateFile: function (f) {
+                return "https://cdn.jsdelivr.net/npm/@mediapipe/pose/" + f;
+              },
+            });
+            mpPose.setOptions({
+              modelComplexity: 1,
+              smoothLandmarks: true,
+              enableSegmentation: false,
+              minDetectionConfidence: 0.6,
+              minTrackingConfidence: 0.6,
+            });
+            mpPose.onResults(onPoseResults);
+
+            mpCam = new Camera(vid, {
+              onFrame: function () {
+                return mpPose.send({ image: vid });
+              },
+              width: 640,
+              height: 480,
+            });
+            mpCam.start();
+
+            isMon = true;
+            document.getElementById("btn-mon").textContent = "Stop Monitor";
+            document.getElementById("btn-mon").className = "cbtn cbtn-stop";
+            document.getElementById("recdot").className = "recdot live";
+            document.getElementById("rec-lbl").textContent = "Recording";
+          })
+          .catch(function (err) {
+            alert(
+              "Tidak bisa mengakses kamera.\n\nPastikan:\n- Browser mengizinkan akses kamera\n- Kamera tidak sedang dipakai aplikasi lain\n\nError: " +
+                err.message
+            );
+          });
+      }
+
+      function stopMon() {
+        if (mpCam) {
+          mpCam.stop();
+          mpCam = null;
+        }
+        if (stream) {
+          stream.getTracks().forEach(function (t) {
+            t.stop();
+          });
+          stream = null;
+        }
+        if (mpPose) {
+          mpPose.close();
+          mpPose = null;
+        }
+
+        var vid = document.getElementById("vid");
+        vid.srcObject = null;
+        vid.style.display = "none";
+
+        var ph = document.getElementById("cam-ph");
+        if (ph) {
+          ph.style.display = "flex";
+        }
+
+        var cvs = document.getElementById("cvs");
+        cvs.getContext("2d").clearRect(0, 0, cvs.width, cvs.height);
+
+        isMon = false;
+        document.getElementById("btn-mon").textContent = "Start Monitor";
+        document.getElementById("btn-mon").className = "cbtn cbtn-start";
+        document.getElementById("recdot").className = "recdot";
+        document.getElementById("rec-lbl").textContent = "Standby";
+        document.getElementById("post-badge").textContent =
+          "Kamera belum aktif";
+        document.getElementById("post-badge").className =
+          "post-badge post-standby";
+        document.getElementById("conf-badge").textContent = "Confidence: -";
+        document.getElementById("fps-lbl").textContent = "-";
+        document.getElementById("score-val").textContent = "-";
+        document.getElementById("score-badge").textContent = "-";
+        document.getElementById("score-badge").className = "sc-badge";
+        document.getElementById("post-status").textContent = "-";
+      }
+
+      // -- CALIBRATION --
+      function doCalib() {
+        if (!isMon) {
+          alert("Nyalakan monitor dulu untuk kalibrasi.");
+          return;
+        }
+        isCalib = true;
+        calibCD = 5;
+        updateCalibBadge();
+        calibTimer = setInterval(function () {
+          calibCD--;
+          if (calibCD <= 0) {
+            clearInterval(calibTimer);
+            isCalib = false;
+            document.getElementById("post-badge").textContent =
+              "Kalibrasi selesai!";
+            setTimeout(function () {
+              if (isMon) {
+                updatePostBadge(null);
+              }
+            }, 1500);
+          } else {
+            updateCalibBadge();
+          }
+        }, 1000);
+      }
+
+      function updateCalibBadge() {
+        var b = document.getElementById("post-badge");
+        b.textContent = "Duduk tegak... " + calibCD + "s";
+        b.className = "post-badge post-calib";
+      }
+
+      // -- POSE PROCESSING --
+      function onPoseResults(results) {
+        var cvs = document.getElementById("cvs");
+        var ctx = cvs.getContext("2d");
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+        fpsCount++;
+        var now = Date.now();
+        if (now - fpsLast >= 1000) {
+          document.getElementById("fps-lbl").textContent = fpsCount + " FPS";
+          fpsCount = 0;
+          fpsLast = now;
+        }
+
+        if (!results.poseLandmarks) {
+          document.getElementById("conf-badge").textContent =
+            "Posisikan diri di depan kamera";
+          return;
+        }
+
+        var lm = results.poseLandmarks;
+        var score = calcScore(lm);
+        var color = score > 70 ? "#10b981" : "#ef4444";
+
+        // Draw skeleton connections
+        var pairs = [
+          [11, 12],
+          [11, 13],
+          [13, 15],
+          [12, 14],
+          [14, 16],
+          [11, 23],
+          [12, 24],
+          [23, 24],
+          [0, 11],
+          [0, 12],
+        ];
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        for (var i = 0; i < pairs.length; i++) {
+          var a = lm[pairs[i][0]];
+          var b = lm[pairs[i][1]];
+          if (a.visibility > 0.4 && b.visibility > 0.4) {
+            ctx.beginPath();
+            ctx.moveTo(a.x * cvs.width, a.y * cvs.height);
+            ctx.lineTo(b.x * cvs.width, b.y * cvs.height);
+            ctx.stroke();
+          }
+        }
+
+        // Draw landmark dots
+        var keyPts = [0, 11, 12, 13, 14, 15, 16, 23, 24];
+        for (var i = 0; i < keyPts.length; i++) {
+          var p = lm[keyPts[i]];
+          if (p.visibility > 0.4) {
+            var x = p.x * cvs.width;
+            var y = p.y * cvs.height;
+            ctx.fillStyle = color + "44";
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Labels
+        var nose = lm[0];
+        var ls = lm[11];
+        var rs = lm[12];
+        var ca = cervAngle(lm);
+        var sa = shouldAngle(lm);
+        if (nose.visibility > 0.5) {
+          ctx.fillStyle = color;
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText(
+            "Cervical: " + ca.toFixed(1) + " deg",
+            nose.x * cvs.width + 15,
+            nose.y * cvs.height - 8
+          );
+        }
+        if (ls.visibility > 0.5 && rs.visibility > 0.5) {
+          var mx = ((ls.x + rs.x) / 2) * cvs.width;
+          var my = ((ls.y + rs.y) / 2) * cvs.height;
+          ctx.fillStyle = color;
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText("Shoulder: " + sa.toFixed(1) + " deg", mx - 55, my - 12);
+        }
+
+        // Confidence
+        var totalVis = 0;
+        for (var i = 0; i < keyPts.length; i++) {
+          totalVis += lm[keyPts[i]].visibility;
+        }
+        var avgVis = totalVis / keyPts.length;
+        document.getElementById("conf-badge").textContent =
+          "Confidence: " + Math.round(avgVis * 100) + "%";
+
+        // Update displays
+        updateScore(score);
+        if (!isCalib) {
+          updatePostBadge(score);
+        }
+
+        // Accumulate for analytics
+        cervBuf.push(ca);
+        shBuf.push(sa);
+        if (cervBuf.length > 300) {
+          cervBuf.shift();
+        }
+        if (shBuf.length > 300) {
+          shBuf.shift();
+        }
+
+        // Trigger alert
+        var threshold = 100 - sensAngle * 2;
+        if (alertsOn && score < threshold && !isCalib) {
+          var nowTs = Date.now();
+          if (nowTs - lastAlertTs > cooldownMs) {
+            lastAlertTs = nowTs;
+            fireAlert(ca, sa);
+          }
+        }
+      }
+
+      function cervAngle(lm) {
+        var nose = lm[0];
+        var ls = lm[11];
+        var rs = lm[12];
+        var mx = (ls.x + rs.x) / 2;
+        var my = (ls.y + rs.y) / 2;
+        return Math.abs(
+          (Math.atan2(Math.abs(nose.x - mx), Math.abs(nose.y - my)) * 180) /
+            Math.PI
+        );
+      }
+
+      function shouldAngle(lm) {
+        var ls = lm[11];
+        var rs = lm[12];
+        return (
+          (Math.atan2(Math.abs(ls.y - rs.y), Math.abs(ls.x - rs.x)) * 180) /
+          Math.PI
+        );
+      }
+
+      function calcScore(lm) {
+        var c = cervAngle(lm);
+        var s = shouldAngle(lm);
+        var cs = Math.max(0, 100 - c * 3);
+        var ss = Math.max(0, 100 - s * 5);
+        return Math.round(cs * 0.6 + ss * 0.4);
+      }
+
+      function updateScore(score) {
+        document.getElementById("score-val").textContent = score + "%";
+        var b = document.getElementById("score-badge");
+        if (score >= 70) {
+          b.textContent = "Good";
+          b.className = "sc-badge good";
+        } else {
+          b.textContent = "Poor";
+          b.className = "sc-badge poor";
+        }
+        document.getElementById("post-status").textContent =
+          score >= 70 ? "Good" : "Needs correction";
+        if (isPrem) {
+          syncAnalytics();
+        }
+      }
+
+      function updatePostBadge(score) {
+        var b = document.getElementById("post-badge");
+        if (score === null || score === undefined) {
+          b.textContent = "Kamera belum aktif";
+          b.className = "post-badge post-standby";
+          return;
+        }
+        if (score >= 70) {
+          b.textContent = "Good Posture";
+          b.className = "post-badge post-good";
+        } else {
+          b.textContent = "Adjust Now!";
+          b.className = "post-badge post-bad";
+        }
+      }
+
+      function syncAnalytics() {
+        if (cervBuf.length === 0) {
+          return;
+        }
+        var mc = 0;
+        for (var i = 0; i < cervBuf.length; i++) {
+          mc += cervBuf[i];
+        }
+        mc = mc / cervBuf.length;
+
+        var ms = 0;
+        for (var i = 0; i < shBuf.length; i++) {
+          ms += shBuf[i];
+        }
+        ms = ms / shBuf.length;
+
+        document.getElementById("p-angle").textContent = mc.toFixed(1) + " deg";
+        document.getElementById("p-angle2").textContent =
+          mc.toFixed(1) + " deg";
+
+        var np = Math.min(100, Math.max(0, Math.round(100 - (mc - 5) * 3)));
+        var sp = Math.min(100, Math.max(0, Math.round(100 - (ms - 2) * 5)));
+
+        document.getElementById("neck-pct").textContent = np + "% Optimal";
+        document.getElementById("neck-bar").style.width = np + "%";
+        document.getElementById("sh-pct").textContent = sp + "% Optimal";
+        document.getElementById("sh-bar").style.width = sp + "%";
+
+        var avg = (np + sp) / 2;
+        var grade = "Grade F";
+        if (avg >= 90) {
+          grade = "Grade A";
+        } else if (avg >= 80) {
+          grade = "Grade B";
+        } else if (avg >= 70) {
+          grade = "Grade C";
+        } else if (avg >= 60) {
+          grade = "Grade D";
+        }
+        document.getElementById("p-grade").textContent = grade;
+
+        var status =
+          mc < 15 ? "optimal" : mc < 25 ? "cukup baik" : "perlu diperbaiki";
+        document.getElementById("p-status").textContent = status;
+      }
+
+      // -- ALERTS --
+      function fireAlert(ca, sa) {
+        alertCount++;
+        document.getElementById("al-count").textContent = alertCount;
+
+        var now = new Date();
+        var timeStr =
+          now.getHours() +
+          ":" +
+          (now.getMinutes() < 10 ? "0" : "") +
+          now.getMinutes();
+
+        var msg = "";
+        if (ca > sensAngle) {
+          msg += "Sudut leher " + ca.toFixed(0) + " deg - tegakkan kepala. ";
+        }
+        if (sa > 10) {
+          msg += "Bahu miring " + sa.toFixed(0) + " deg - sejajarkan bahu.";
+        }
+        if (!msg) {
+          msg = "Luruskan punggung dan sejajarkan posisi tubuhmu.";
+        }
+
+        document.getElementById("al-last-txt").textContent = msg;
+        document.getElementById("al-last-time").textContent = timeStr;
+
+        logItems.unshift({
+          time: timeStr,
+          msg: msg.length > 50 ? msg.substring(0, 50) + "..." : msg,
+        });
+        if (logItems.length > 8) {
+          logItems.pop();
+        }
+        renderLog();
+
+        playBeep();
+        showOv(msg);
+        showToast("Postur Buruk Terdeteksi!", msg, true);
+
+        if (
+          typeof Notification !== "undefined" &&
+          Notification.permission === "granted"
+        ) {
+          new Notification("ErgoDesk AI", { body: msg });
+        }
+      }
+
+      function renderLog() {
+        var el = document.getElementById("log-list");
+        if (!el) {
+          return;
+        }
+        if (logItems.length === 0) {
+          el.innerHTML =
+            '<div class="log-item log-good" style="color:#64748b;font-style:italic">Belum ada alert tercatat.</div>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < logItems.length; i++) {
+          var item = logItems[i];
+          var cls = i === 0 ? "log-bad" : "log-good";
+          var tcol = i === 0 ? "#b91c1c" : "#374151";
+          var timecol = i === 0 ? "#ef4444" : "#94a3b8";
+          html += '<div class="log-item ' + cls + '">';
+          html +=
+            '<span style="font-weight:700;color:' +
+            tcol +
+            '">' +
+            item.msg +
+            "</span>";
+          html +=
+            '<span style="color:' +
+            timecol +
+            ';flex-shrink:0">' +
+            item.time +
+            "</span>";
+          html += "</div>";
+        }
+        el.innerHTML = html;
+      }
+
+      // -- BEEP --
+      function playBeep() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            return;
+          }
+          var ac = new AC();
+          var freqs = [880, 880, 1100];
+          for (var i = 0; i < freqs.length; i++) {
+            (function (freq, delay) {
+              setTimeout(function () {
+                var osc = ac.createOscillator();
+                var gain = ac.createGain();
+                osc.connect(gain);
+                gain.connect(ac.destination);
+                osc.frequency.value = freq;
+                osc.type = "sine";
+                gain.gain.setValueAtTime(0.5, ac.currentTime);
+                gain.gain.exponentialRampToValueAtTime(
+                  0.001,
+                  ac.currentTime + 0.25
+                );
+                osc.start();
+                osc.stop(ac.currentTime + 0.25);
+              }, delay);
+            })(freqs[i], i * 250);
+          }
+        } catch (e) {}
+      }
+
+      // -- OVERLAY --
+      function showOv(msg) {
+        document.getElementById("ov-msg").textContent = msg;
+        document.getElementById("ovlay").classList.add("show");
+        ovCD = 10;
+        document.getElementById("ov-timer").textContent =
+          "Auto-dismiss dalam " + ovCD + " detik";
+        clearInterval(ovTimer);
+        ovTimer = setInterval(function () {
+          ovCD--;
+          var el = document.getElementById("ov-timer");
+          if (el) {
+            el.textContent = "Auto-dismiss dalam " + ovCD + " detik";
+          }
+          if (ovCD <= 0) {
+            dismissOv();
+          }
+        }, 1000);
+      }
+
+      function dismissOv() {
+        clearInterval(ovTimer);
+        document.getElementById("ovlay").classList.remove("show");
+      }
+
+      // -- TOAST --
+      function showToast(title, msg, isWarn) {
+        var container = document.getElementById("toasts");
+        var div = document.createElement("div");
+        div.className = "toast" + (isWarn ? "" : " info");
+        div.style.animation = "tIn .3s ease";
+        div.innerHTML =
+          '<div class="t-icon">' +
+          (isWarn ? "(!)" : "(i)") +
+          "</div>" +
+          '<div class="t-body"><h4>' +
+          title +
+          "</h4><p>" +
+          msg +
+          "</p></div>" +
+          '<button class="t-close" onclick="this.parentElement.remove()">x</button>';
+        container.appendChild(div);
+        setTimeout(function () {
+          div.style.animation = "tOut .3s ease forwards";
+          setTimeout(function () {
+            if (div.parentElement) {
+              div.remove();
+            }
+          }, 300);
+        }, 6000);
+      }
+
+      // -- SWITCH HELPERS --
+      function toggleAlerts() {
+        alertsOn = !alertsOn;
+        var ids = ["sw-alerts", "sw-alerts2", "sw-alerts3"];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (!el) {
+            continue;
+          }
+          if (alertsOn) {
+            el.className = "sw on";
+            el.style.background = "#2563eb";
+          } else {
+            el.className = "sw off";
+            el.style.background = "#cbd5e1";
+          }
+        }
+      }
+
+      function toggleSw(btn) {
+        var isOn = btn.classList.contains("on");
+        if (isOn) {
+          btn.className = "sw off";
+          btn.style.background = "#cbd5e1";
+        } else {
+          btn.className = "sw on";
+          btn.style.background = "#2563eb";
+        }
+      }
+
+      function updateSens(val) {
+        sensAngle = Math.round(30 - (val / 100) * 25);
+      }
+
+      function updateInterval(val) {
+        cooldownMs = parseInt(val) * 60 * 1000;
+      }
+
+      // -- NOTIFICATION PERMISSION --
+      if (
+        typeof Notification !== "undefined" &&
+        Notification.permission === "default"
+      ) {
+        setTimeout(function () {
+          Notification.requestPermission();
+        }, 3000);
+      }
+    </script>
+  </body>
+</html>
